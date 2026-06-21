@@ -16,7 +16,7 @@ class FoliageCommand {
         sender.sendMessage("Reloaded");
     }
 
-    @Executes("season")
+    @Executes("transient")
     void season(
         CommandSender sender,
         @Literal({"spring", "summer", "fall", "winter"}) String season

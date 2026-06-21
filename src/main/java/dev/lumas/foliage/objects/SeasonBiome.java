@@ -4,6 +4,7 @@ import dev.lumas.foliage.configurate.FoliageConfig;
 import dev.lumas.foliage.constants.Season;
 import dev.lumas.foliage.objects.data.FoliageColor;
 import dev.lumas.foliage.objects.data.SeasonProperties;
+import dev.lumas.foliage.objects.data.SeasonalBlockReplacement;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import me.outspending.biomesapi.biome.CustomBiome;
@@ -23,6 +24,8 @@ import java.util.function.Consumer;
 @ConfigSerializable
 @Accessors(fluent = true)
 public class SeasonBiome implements Keyed {
+
+    private static final FoliageConfig CONFIG = FoliageConfig.instance();
 
     /** Key of the vanilla biome being overridden, e.g. {@code minecraft:plains}. */
     private final Key key;
@@ -71,6 +74,12 @@ public class SeasonBiome implements Keyed {
         applyColor(palette.treeColor(), builder::foliageColor);
         applyColor(palette.fogColor(), builder::fogColor);
 
+        for (SeasonalBlockReplacement replacement : CONFIG.blockReplacements()) {
+            if (replacement.isApplicable(season)) {
+                builder.replace(replacement.original(), replacement.replacement());
+            }
+        }
+
         return builder.build();
     }
 
@@ -82,7 +91,7 @@ public class SeasonBiome implements Keyed {
                     if (!FoliageConfig.instance().enabledWorlds().contains(worldKey)) {
                         return false;
                     }
-                    return Season.CURRENT == season && this.key.equals(snapshot.biomeAt(7, 63, 7).key());
+                    return Season.CURRENT == season && this.key.equals(snapshot.biomeAt(7, 200, 7).key());
                 })
                 .build();
     }

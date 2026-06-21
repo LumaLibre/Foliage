@@ -2,6 +2,8 @@ package dev.lumas.foliage.configurate;
 
 import dev.lumas.foliage.Foliage;
 import dev.lumas.foliage.configurate.serdes.KeySerializer;
+import dev.lumas.foliage.configurate.serdes.SeasonalBlockReplacementSerializer;
+import dev.lumas.foliage.objects.data.SeasonalBlockReplacement;
 import dev.lumas.foliage.util.Lazy;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -15,7 +17,10 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
+
+import static dev.lumas.foliage.constants.Season.FALL;
+import static dev.lumas.foliage.constants.Season.SPRING;
+import static dev.lumas.foliage.constants.Season.WINTER;
 
 @Getter
 @Accessors(fluent = true)
@@ -31,6 +36,7 @@ public final class FoliageConfig {
             .defaultOptions(opts ->
                 opts.serializers(serdes -> serdes
                     .registerExact(Key.class, new KeySerializer())
+                    .registerExact(SeasonalBlockReplacement.class, new SeasonalBlockReplacementSerializer())
                 )
             )
             .build();
@@ -54,7 +60,10 @@ public final class FoliageConfig {
         return MEMORIZED.get();
     }
 
-    private List<Key> enabledWorlds = List.of(Key.key("minecraft:overworld"));
+    private List<Key> enabledWorlds = List.of(Key.key("worlds:main_seasons"));
 
-    //TODO: private Map<Material, Material> blockReplacements = Map.of();
+    private List<SeasonalBlockReplacement> blockReplacements = List.of(
+        SeasonalBlockReplacement.of(Material.BIRCH_LEAVES, Material.ACACIA_LEAVES, WINTER, FALL, SPRING),
+        SeasonalBlockReplacement.of(Material.SPRUCE_LEAVES, Material.ACACIA_LEAVES, WINTER, FALL, SPRING)
+    );
 }
