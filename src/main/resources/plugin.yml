@@ -1,0 +1,4 @@
+name: Foliage
+main: dev.lumas.foliage.Foliage
+version: ${version}
+api-version: '1.21'
