@@ -1,6 +1,6 @@
-package dev.lumas.foliage.configurate;
+package dev.lumas.foliage.configurate.serdes;
 
-import dev.lumas.foliage.objects.data.Color;
+import dev.lumas.foliage.objects.data.FoliageColor;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.serialize.ScalarSerializer;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -8,14 +8,14 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import java.lang.reflect.Type;
 import java.util.function.Predicate;
 
-public final class ColorSerializer extends ScalarSerializer<Color> {
+public final class FoliageColorSerializer extends ScalarSerializer<FoliageColor> {
 
-    public ColorSerializer() {
-        super(Color.class);
+    public FoliageColorSerializer() {
+        super(FoliageColor.class);
     }
 
     @Override
-    public Color deserialize(@NonNull Type type, Object obj) throws SerializationException {
+    public FoliageColor deserialize(@NonNull Type type, Object obj) throws SerializationException {
         String raw = obj.toString().trim();
 
         if (raw.isEmpty() || raw.equalsIgnoreCase("NONE")) {
@@ -36,14 +36,14 @@ public final class ColorSerializer extends ScalarSerializer<Color> {
 
         try {
             int value = Integer.parseInt(hex, 16);
-            return new Color(value);
+            return new FoliageColor(value);
         } catch (NumberFormatException e) {
             throw new SerializationException(type, "Invalid hex color: " + raw);
         }
     }
 
     @Override
-    protected @NonNull Object serialize(Color item, @NonNull Predicate<Class<?>> typeSupported) {
+    protected @NonNull Object serialize(FoliageColor item, @NonNull Predicate<Class<?>> typeSupported) {
         return item.toHex();
     }
 }

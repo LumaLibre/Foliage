@@ -5,11 +5,11 @@ import lombok.experimental.Accessors;
 
 @Getter
 @Accessors(fluent = true)
-public final class Color {
+public final class FoliageColor {
 
     private final int rgb;
 
-    public Color(int rgb) {
+    public FoliageColor(int rgb) {
         // Mask to 24 bits so an accidental alpha byte can't leak in.
         this.rgb = rgb & 0xFFFFFF;
     }

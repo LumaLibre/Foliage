@@ -1,0 +1,35 @@
+# Seasonal colors for minecraft:badlands.
+
+settings:
+  spring:
+    snow: false
+    sky-color: "#78A7FF"
+    water-color: "#4397ec"
+    water-fog-color: "#4397ec"
+    grass-color: NONE
+    tree-color: "#FFB0E9"
+    fog-color: NONE
+  summer:
+    snow: false
+    sky-color: "#84BDE8"
+    water-color: "#43D5EE"
+    water-fog-color: "#43D5EE"
+    grass-color: "#8f6e4d"
+    tree-color: "#77AB2F"
+    fog-color: NONE
+  fall:
+    snow: false
+    sky-color: "#89919A"
+    water-color: "#617B64"
+    water-fog-color: "#617B64"
+    grass-color: NONE
+    tree-color: "#E8962A"
+    fog-color: NONE
+  winter:
+    snow: false
+    sky-color: "#D2DEFF"
+    water-color: "#3938C9"
+    water-fog-color: "#3938C9"
+    grass-color: "#79C05A"
+    tree-color: "#79C05A"
+    fog-color: NONE

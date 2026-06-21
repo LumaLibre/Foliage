@@ -1,0 +1,35 @@
+# Seasonal colors for minecraft:pale_garden.
+
+settings:
+  spring:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE
+  summer:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE
+  fall:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE
+  winter:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE

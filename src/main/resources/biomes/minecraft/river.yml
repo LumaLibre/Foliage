@@ -1,0 +1,35 @@
+# Seasonal colors for minecraft:river.
+
+settings:
+  spring:
+    snow: false
+    sky-color: "#78A7FF"
+    water-color: "#4397ec"
+    water-fog-color: "#4397ec"
+    grass-color: "#7BC35B"
+    tree-color: "#FFB0E9"
+    fog-color: NONE
+  summer:
+    snow: false
+    sky-color: "#84BDE8"
+    water-color: "#43D5EE"
+    water-fog-color: "#43D5EE"
+    grass-color: "#49AC41"
+    tree-color: "#30BB0B"
+    fog-color: NONE
+  fall:
+    snow: false
+    sky-color: "#89919A"
+    water-color: "#617B64"
+    water-fog-color: "#617B64"
+    grass-color: "#BFB755"
+    tree-color: "#E8962A"
+    fog-color: NONE
+  winter:
+    snow: true
+    sky-color: "#D2DEFF"
+    water-color: "#216FC4"
+    water-fog-color: "#216FC4"
+    grass-color: "#B8D0E1"
+    tree-color: "#B8D0E1"
+    fog-color: "#A6D1FF"

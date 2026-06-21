@@ -1,10 +1,12 @@
-package dev.lumas.foliage.configurate;
+package dev.lumas.foliage.configurate.serdes;
 
-import dev.lumas.foliage.objects.ModelBiome;
-import dev.lumas.foliage.objects.data.SeasonColors;
-import dev.lumas.foliage.objects.data.SeasonToggle;
+import dev.lumas.foliage.Foliage;
+import dev.lumas.foliage.objects.SeasonBiome;
+import dev.lumas.foliage.objects.data.SeasonProperties;
 import net.kyori.adventure.key.InvalidKeyException;
 import net.kyori.adventure.key.Key;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -13,19 +15,17 @@ import org.spongepowered.configurate.serialize.TypeSerializer;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 
-public final class ModelBiomeSerializer implements TypeSerializer<ModelBiome> {
+@NullMarked
+@SuppressWarnings("PatternValidation")
+public final class SeasonBiomeSerializer implements TypeSerializer<SeasonBiome> {
 
-    // Attach the source file to the root node before calling get()/set().
-    // The serializer reads it back out here.
-    public static final RepresentationHint<Path> SOURCE_PATH =
-            RepresentationHint.of("foliage-source-path", Path.class);
+    public static final RepresentationHint<Path> SOURCE_PATH = RepresentationHint.of(Foliage.instance().getDataPath().toString(), Path.class);
 
     private static final String KEY_NODE = "key";
-    private static final String SNOW_NODE = "show-snow-instead-of-rain";
-    private static final String COLORS_NODE = "colors";
+    private static final String SETTINGS_NODE = "settings";
 
     @Override
-    public ModelBiome deserialize(Type type, ConfigurationNode node) throws SerializationException {
+    public SeasonBiome deserialize(Type type, ConfigurationNode node) throws SerializationException {
         Path path = node.hint(SOURCE_PATH);
         if (path == null) {
             throw new SerializationException(
@@ -37,34 +37,23 @@ public final class ModelBiomeSerializer implements TypeSerializer<ModelBiome> {
 
         Key key = readKey(node, path);
 
-        SeasonToggle showSnow = node.node(SNOW_NODE).get(SeasonToggle.class);
-        if (showSnow == null) {
-            showSnow = new SeasonToggle();
+        SeasonProperties settings = node.node(SETTINGS_NODE).get(SeasonProperties.class);
+        if (settings == null) {
+            settings = new SeasonProperties();
         }
 
-        SeasonColors colors = node.node(COLORS_NODE).get(SeasonColors.class);
-        if (colors == null) {
-            colors = new SeasonColors();
-        }
-
-        return new ModelBiome(key, path, showSnow, colors);
+        return new SeasonBiome(key, path, settings);
     }
 
     @Override
-    public void serialize(Type type, ModelBiome biome, ConfigurationNode node) throws SerializationException {
+    public void serialize(Type type, @Nullable SeasonBiome biome, ConfigurationNode node) throws SerializationException {
         if (biome == null) {
             node.raw(null);
             return;
         }
 
-        // key as "namespace:value", e.g. "minecraft:plains"
         node.node(KEY_NODE).set(biome.key().asString());
-
-        // Delegates to SeasonToggle's / SeasonColors' registered serializers.
-        node.node(SNOW_NODE).set(SeasonToggle.class, biome.showSnowInsteadOfRain());
-        node.node(COLORS_NODE).set(SeasonColors.class, biome.colors());
-
-        // path and customBiome are intentionally never written.
+        node.node(SETTINGS_NODE).set(SeasonProperties.class, biome.settings());
     }
 
     private Key readKey(ConfigurationNode node, Path path) throws SerializationException {

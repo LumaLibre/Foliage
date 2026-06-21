@@ -5,7 +5,7 @@ import dev.lumas.foliage.objects.SeasonPalette;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
 @ConfigSerializable
-public final class SeasonColors {
+public final class SeasonProperties {
     public SeasonPalette spring = new SeasonPalette();
     public SeasonPalette summer = new SeasonPalette();
     public SeasonPalette fall = new SeasonPalette();

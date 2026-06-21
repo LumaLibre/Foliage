@@ -1,0 +1,35 @@
+# Seasonal colors for minecraft:custom_example.
+
+settings:
+  spring:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE
+  summer:
+    snow: false
+    sky-color: NONE
+    water-color: NONE
+    water-fog-color: NONE
+    grass-color: NONE
+    tree-color: NONE
+    fog-color: NONE
+  fall:
+    snow: false
+    sky-color: "#89919A"
+    water-color: "#617B64"
+    water-fog-color: "#617B64"
+    grass-color: "#BFB755"
+    tree-color: "#E8962A"
+    fog-color: NONE
+  winter:
+    snow: true
+    sky-color: "#D2DEFF"
+    water-color: "#216FC4"
+    water-fog-color: "#216FC4"
+    grass-color: "#B8D0E1"
+    tree-color: "#B8D0E1"
+    fog-color: "#A6D1FF"
