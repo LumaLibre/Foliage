@@ -11,7 +11,8 @@ version = "1.0-SNAPSHOT"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://repo.jsinco.dev/releases/")
+    maven("https://repo.jsinco.dev/public")
+    maven("https://repo.wyck.dev/public/")
     maven("https://eldonexus.de/repository/maven-public/")
 }
 
@@ -20,7 +21,7 @@ dependencies {
     compileOnly("org.spongepowered:configurate-yaml:4.2.0")
     compileOnly("net.strokkur.commands:annotations-paper:2.1.4")
     annotationProcessor("net.strokkur.commands:processor-paper:2.1.4")
-    implementation("me.outspending.biomesapi:BiomesAPI:2.3.1-0817692")
+    implementation("dev.wyck:wyck-vanilla:4.0.0-33c09ae")
 }
 
 java {
@@ -41,5 +42,5 @@ tasks.runServer {
 }
 
 tasks.shadowJar {
-    relocate("me.outspending.biomesapi", "dev.lumas.foliage.biomesapi")
+    relocate("dev.wyck", "dev.lumas.foliage.shaded.wyck")
 }

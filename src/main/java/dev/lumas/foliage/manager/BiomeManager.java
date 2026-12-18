@@ -10,15 +10,14 @@ import dev.lumas.foliage.objects.SeasonBiome;
 import dev.lumas.foliage.objects.SeasonPalette;
 import dev.lumas.foliage.objects.data.SeasonProperties;
 import dev.lumas.foliage.objects.data.SeasonToggle;
-import me.outspending.biomesapi.biome.CustomBiome;
-import me.outspending.biomesapi.biome.RegisteredBiomes;
-import me.outspending.biomesapi.keys.ResourceKey;
-import me.outspending.biomesapi.registry.BiomeRegistry;
-import me.outspending.biomesapi.renderer.packet.PacketHandler;
-import me.outspending.biomesapi.renderer.packet.data.PhonyCustomBiome;
+import dev.wyck.biome.CustomBiome;
+import dev.wyck.keys.KeyChains;
+import dev.wyck.keys.ResourceKey;
+import dev.wyck.renderer.packet.PacketHandler;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Bukkit;
 import org.bukkit.block.Biome;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
@@ -29,7 +28,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,20 +66,26 @@ public final class BiomeManager {
     public void load() {
         this.createDefaults(List.of(Key.MINECRAFT_NAMESPACE));
         this.loadFromDisk();
-        for (SeasonBiome biome : biomes.values()) {
-            registerAllSeasons(biome);
-        }
+        applyAll();
         logger.info("Registered " + biomes.size() + " season biome override(s).");
     }
 
     public void reload() {
         loadFromDisk();
+        applyAll();
+        logger.info("Reloaded " + biomes.size() + " season biome override(s).");
+    }
+
+    private void applyAll() {
         for (SeasonBiome biome : biomes.values()) {
             for (Season season : Season.values()) {
-                applySeason(biome, season);
+                try {
+                    applySeason(biome, season);
+                } catch (Exception e) {
+                    logger.log(Level.SEVERE, "Failed to apply " + season.id() + " for biome " + biome.key().asString(), e);
+                }
             }
         }
-        logger.info("Reloaded " + biomes.size() + " season biome override(s).");
     }
 
 
@@ -149,43 +153,55 @@ public final class BiomeManager {
 
     public CustomBiome getRegistered(SeasonBiome biome, Season season) {
         ResourceKey resourceKey = biome.resourceKey(season);
-        return RegisteredBiomes.isRegistered(resourceKey) ? RegisteredBiomes.get(resourceKey) : null;
+        return KeyChains.biomes().get(resourceKey) instanceof CustomBiome registered ? registered : null;
     }
 
-    private void registerAllSeasons(SeasonBiome biome) {
-        record Built(Season season, CustomBiome customBiome) {}
-
-        List<Built> built = Arrays.stream(Season.values())
-            .filter(biome::configured)
-            .map(season -> new Built(season, biome.build(season)))
-            .toList();
-
-        BiomeRegistry.registry().register(
-            built.stream().map(Built::customBiome).toList()
-        );
-
-        packetHandler.appendBiome(built.stream()
-            .map(b -> biome.phony(b.season(), b.customBiome()))
-            .toArray(PhonyCustomBiome[]::new));
-    }
-
-
+    /**
+     * Registers (or updates) one season of one biome and points the packet handler at it.
+     *
+     * <p>Safe to call against a server that already has these biomes: a fresh class loader after a
+     * reload sees an empty key chain even though the underlying registry still holds the biomes, so
+     * this leans on the registry itself rather than on whether we remember registering them. The
+     * virtual biome is dropped before being re-added because the collector rejects duplicate keys.
+     */
     private void applySeason(SeasonBiome biome, Season season) {
         if (!biome.configured(season)) {
             return;
         }
 
         ResourceKey resourceKey = biome.resourceKey(season);
+        if (!canRegister(resourceKey)) {
+            logger.warning("Skipping " + resourceKey.asString() + ": new biomes can only be added at startup. "
+                + "Restart the server to apply it.");
+            return;
+        }
+
         CustomBiome customBiome = biome.build(season);
 
-        if (RegisteredBiomes.isRegistered(resourceKey)) {
+        if (KeyChains.biomes().isRegistered(resourceKey)) {
             customBiome.modify();
         } else {
             customBiome.register();
         }
 
-        packetHandler.dismissBiome(resourceKey)
-            .appendBiome(biome.phony(season, customBiome));
+        packetHandler.removeBiome(resourceKey);
+        packetHandler.appendBiome(biome.virtual(season));
+    }
+
+    /**
+     * Whether this biome may be registered right now without growing the biome registry under
+     * worlds that already exist.
+     *
+     * <p>A world sizes its global biome palette from the registry size when it is created. Adding
+     * entries afterwards can make the registry need another bit, which the world never picks up
+     * but joining clients do, so chunk sections on the global palette stop decoding. Biomes that
+     * are already in the server registry, as after a plugin reload, are always fine.
+     */
+    private static boolean canRegister(ResourceKey resourceKey) {
+        if (KeyChains.biomes().isRegistered(resourceKey) || Bukkit.getWorlds().isEmpty()) {
+            return true;
+        }
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(resourceKey) != null;
     }
 
     private void loadFromDisk() {

@@ -7,11 +7,11 @@ import dev.lumas.foliage.objects.data.SeasonProperties;
 import dev.lumas.foliage.objects.data.SeasonalBlockReplacement;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import me.outspending.biomesapi.biome.CustomBiome;
-import me.outspending.biomesapi.keys.ResourceKey;
-import me.outspending.biomesapi.renderer.packet.data.PhonyCustomBiome;
-import me.outspending.biomesapi.wrapper.BiomeSettings;
-import me.outspending.biomesapi.wrapper.environment.BiomeTempModifier;
+import dev.wyck.biome.ClimateSettings;
+import dev.wyck.biome.CustomBiome;
+import dev.wyck.biome.TemperatureModifier;
+import dev.wyck.keys.ResourceKey;
+import dev.wyck.renderer.packet.data.VirtualBiome;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
@@ -56,16 +56,16 @@ public class SeasonBiome implements Keyed {
 
     public CustomBiome build(Season season) {
         SeasonPalette palette = settings.season(season);
-        BiomeSettings.Builder settings = BiomeSettings.builder();
+        ClimateSettings.Builder climate = ClimateSettings.builder();
 
-        if (palette.snowInsteadOfRain() == true) {
-            settings.modifier(BiomeTempModifier.FROZEN);
-            settings.temperature(0.14f);
+        if (palette.snowInsteadOfRain()) {
+            climate.temperatureModifier(TemperatureModifier.FROZEN);
+            climate.temperature(0.14f);
         }
 
         CustomBiome.Builder builder = CustomBiome.builder()
                 .resourceKey(resourceKey(season))
-                .settings(settings.build());
+                .climateSettings(climate.build());
 
         applyColor(palette.waterColor(), builder::waterColor);
         applyColor(palette.skyColor(), builder::skyColor);
@@ -84,15 +84,14 @@ public class SeasonBiome implements Keyed {
     }
 
 
-    public PhonyCustomBiome phony(Season season, CustomBiome customBiome) {
-        return customBiome.asPhony()
-                .setBiomeCondition((player, snapshot) -> {
-                    Key worldKey = player.getWorld().key();
-                    if (!FoliageConfig.instance().enabledWorlds().contains(worldKey)) {
-                        return false;
-                    }
-                    return Season.CURRENT == season && this.key.equals(snapshot.biomeAt(7, 200, 7).key());
-                })
+    public VirtualBiome virtual(Season season) {
+        return VirtualBiome.builder()
+                .biome(resourceKey(season))
+                // Block update packets only evaluate this spatial gate, never biomeCondition, so the
+                // season and world checks must live here or block updates apply off-season replacements.
+                .conditional((player, chunkLocation) -> Season.CURRENT == season
+                        && FoliageConfig.instance().enabledWorlds().contains(player.getWorld().key()))
+                .biomeCondition((player, snapshot) -> this.key.equals(snapshot.biomeAt(7, 200, 7).key()))
                 .build();
     }
 
