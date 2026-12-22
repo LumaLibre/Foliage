@@ -21,7 +21,7 @@ dependencies {
     compileOnly("org.spongepowered:configurate-yaml:4.2.0")
     compileOnly("net.strokkur.commands:annotations-paper:2.1.4")
     annotationProcessor("net.strokkur.commands:processor-paper:2.1.4")
-    implementation("dev.wyck:wyck-vanilla:4.0.0-33c09ae")
+    implementation("dev.wyck:wyck-vanilla:4.0.0-0db056f")
 }
 
 java {

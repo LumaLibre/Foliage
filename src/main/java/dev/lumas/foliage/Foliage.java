@@ -20,7 +20,7 @@ public final class Foliage extends JavaPlugin {
     @Override
     public void onLoad() {
         instance = this;
-        packetHandler = PacketHandler.of(this, PacketHandler.Injector.PROTOCOLLIB, PacketHandler.Priority.NORMAL);
+        packetHandler = PacketHandler.of(this, PacketHandler.Injector.NETTY, PacketHandler.Priority.NORMAL);
         biomeManager = new BiomeManager(getDataPath(), packetHandler, getLogger());
         biomeManager.load();
     }
