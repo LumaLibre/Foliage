@@ -3,7 +3,5 @@ main: dev.lumas.foliage.Foliage
 version: ${version}
 api-version: '1.21'
 folia-supported: true
-softdepend:
-  - ProtocolLib
 libraries:
   - org.spongepowered:configurate-yaml:4.2.0

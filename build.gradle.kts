@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     id("java")
     id("io.freefair.lombok") version "9.5.0"
@@ -43,4 +45,22 @@ tasks.runServer {
 
 tasks.shadowJar {
     relocate("dev.wyck", "dev.lumas.foliage.shaded.wyck")
+}
+
+val externalWyckJar by tasks.registering(ShadowJar::class) {
+    group = "build"
+    description = "Builds a jar that depends on the standalone Wyck plugin instead of bundling Wyck."
+    archiveClassifier.set("external-wyck")
+    from(sourceSets.main.get().output)
+    configurations = listOf(project.configurations.runtimeClasspath.get())
+    dependencies {
+        exclude(dependency("dev.wyck:.*:.*"))
+    }
+    filesMatching("plugin.yml") {
+        filter { line -> if (line.startsWith("softdepend:")) "depend:\n  - Wyck\n$line" else line }
+    }
+}
+
+tasks.build {
+    dependsOn(externalWyckJar)
 }
